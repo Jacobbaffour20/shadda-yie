@@ -1,7 +1,15 @@
 "use server";
 
+import { after } from "next/server";
 import { getDatabase } from "@/db";
-import { createOrder, type OrderRequest, type OrderResult } from "@/db/orders";
+import {
+  createOrder,
+  getOrderForTexts,
+  type OrderRequest,
+  type OrderResult,
+} from "@/db/orders";
+import { sendOrderTexts } from "@/lib/order-texts";
+import { siteUrl } from "@/lib/site-url";
 import { visitorAddress } from "@/lib/visitor";
 import { createVisitorLimit } from "@/lib/visitor-limit";
 
@@ -19,8 +27,13 @@ export const placeOrder = async (request: OrderRequest): Promise<OrderResult> =>
 
   let isPlaced = false;
   try {
-    const result = await createOrder(await getDatabase(), request);
+    const db = await getDatabase();
+    const result = await createOrder(db, request);
     isPlaced = result.ok;
+    if (result.ok && result.isNew) {
+      // Sent after the customer has their answer, so a slow SMS service can't hold them up.
+      after(async () => sendOrderTexts(await getOrderForTexts(db, result.orderId), siteUrl()));
+    }
     return result;
   } finally {
     // Only real orders count, so mistakes in the form don't use up the limit.

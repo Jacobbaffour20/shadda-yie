@@ -51,7 +51,12 @@ export type OrderRequest = z.input<typeof orderSchema>;
 export type CustomerField = keyof OrderRequest["customer"];
 
 export type OrderResult =
-  | { ok: true; orderId: string }
+  | {
+      ok: true;
+      orderId: string;
+      /** `false` when the same request was already saved earlier. */
+      isNew: boolean;
+    }
   | {
       ok: false;
       message: string;
@@ -95,9 +100,9 @@ export const createOrder = async (
   };
 
   try {
-    const { orderId } = await db.transaction(async (tx) => {
+    const saved = await db.transaction(async (tx) => {
       const existing = await findExisting(tx);
-      if (existing) return existing;
+      if (existing) return { ...existing, isNew: false };
 
       const found = await tx
         .select({
@@ -142,7 +147,7 @@ export const createOrder = async (
         .onConflictDoNothing({ target: orders.requestId })
         .returning({ id: orders.id, orderId: orders.publicId });
       // The same request got here first, between the check above and now.
-      if (!order) return (await findExisting(tx))!;
+      if (!order) return { ...(await findExisting(tx))!, isNew: false };
 
       for (const line of lines) {
         // Checks and reduces stock in one step, so the last item can't be sold twice.
@@ -159,13 +164,29 @@ export const createOrder = async (
       }
 
       await tx.insert(orderItems).values(lines.map((line) => ({ ...line, orderId: order.id })));
-      return order;
+      return { orderId: order.orderId, isNew: true };
     });
-    return { ok: true, orderId };
+    return { ok: true, ...saved };
   } catch (error) {
     if (error instanceof OrderProblem) return { ok: false, message: error.message };
     throw error;
   }
+};
+
+/** What the texts about a new order need. */
+export const getOrderForTexts = async (db: Database, publicId: string) => {
+  const [order] = await db
+    .select({
+      id: orders.id,
+      publicId: orders.publicId,
+      totalCents: orders.totalCents,
+      name: orders.name,
+      phone: orders.phone,
+      city: orders.city,
+    })
+    .from(orders)
+    .where(eq(orders.publicId, publicId));
+  return order;
 };
 
 /** What the confirmation page shows. Leaves out personal details, as links get shared. */

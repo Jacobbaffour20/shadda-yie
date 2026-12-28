@@ -4,6 +4,15 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Texts about new orders
+
+- Each new order can text the owner and the customer, through Arkesel. It is off until the Arkesel details are added in Railway.
+- Chose Arkesel because it is based in Ghana and costs far less per text there than Twilio.
+- Texts are sent after the customer has seen their confirmation, so a slow or broken SMS service can't delay or lose an order.
+- The customer's text leaves out their name, because checkout could otherwise be used to send scam messages to strangers. Links are removed from what the owner is sent, too.
+- Amounts are written as "GHS", because the cedi sign would make each text cost more.
+- **Checked:** 35 automated tests, lint, types and production build; and ordering on a production copy with a slow, pretend SMS service. No real text has been sent yet.
+
 ### Logo in the admin area
 
 - On admin pages, the Shadda Yie logo now leads to the dashboard home (Orders) instead of the shop. In the shop it still leads to the homepage.
@@ -107,7 +116,7 @@ What changed and why, newest first. For how the project works now, see the [READ
 ## Still to do
 
 - Replace the placeholder names, prices, sizes and stock.
-- Tell the owner when a new order arrives, for example by email.
+- Turn on order texts: get a sender name approved by Arkesel, then add the details in Railway and send a real test.
 - Decide whether to charge for delivery, and which areas to deliver to. Neither is shown at checkout.
 - Connect a payment provider, if online payment is wanted.
 - Give Railway access to the repository on GitHub. Until then, pushes don't publish.

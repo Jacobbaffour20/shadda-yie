@@ -103,8 +103,10 @@ test("sending the same order twice makes one order", async () => {
   const { product, variantIds: [id] } = await productAt(4);
   const same = request([{ variantId: id, quantity: 1 }], product.priceCents);
   const [first, second] = await Promise.all([createOrder(db, same), createOrder(db, same)]);
-  assert.ok(first.ok);
-  assert.deepEqual(first, second);
+  assert.ok(first.ok && second.ok);
+  assert.equal(first.orderId, second.orderId);
+  // Texts are only sent for the new one.
+  assert.deepEqual([first.isNew, second.isNew].sort(), [false, true]);
   assert.equal(await stockOf(id), 9);
 });
 

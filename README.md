@@ -71,6 +71,8 @@ Install packages with pnpm, not npm: the versions are locked in `pnpm-lock.yaml`
 | `src/lib/catalogue.ts` | Product types and the 10-per-item limit |
 | `src/lib/admin.ts` | Login, logout and the `requireAdmin` check |
 | `src/lib/password.ts` | Password hashing |
+| `src/lib/order-texts.ts`, `src/lib/sms.ts` | Write and send the texts about new orders |
+| `src/lib/site-url.ts` | The address used for links in texts |
 | `src/lib/visitor-limit.ts`, `src/lib/visitor.ts` | Limit wrong passwords and orders for each visitor |
 | `src/lib/railway.ts` | Tells whether the site is running on Railway |
 | `src/lib/format.ts` | Price formatting |
@@ -147,4 +149,16 @@ To limit fake orders, which cost nothing to place:
 - One order can have up to 20 items in total.
 - On the live site, one visitor can place up to 10 orders an hour. People sharing an internet connection can count as one visitor.
 
-**Nobody is told when an order arrives.** The shop sends no emails, so check the dashboard regularly.
+### Order texts (SMS)
+
+When SMS is set up, each new order sends two texts through [Arkesel](https://arkesel.com): one to the owner with the order's details, and one to the customer with the total and a link to track the order. **Until then, nobody is told about new orders**, so check the dashboard regularly. It has to be set up with these variables in Railway:
+
+| Variable | Value |
+| --- | --- |
+| `ARKESEL_API_KEY` | The API key from the Arkesel dashboard. Keep it secret |
+| `ARKESEL_SENDER` | The sender name Arkesel approved, up to 11 characters, such as `ShaddaYie` |
+| `OWNER_PHONE` | The Ghana phone number that gets the alerts |
+
+- Only Ghana numbers are texted, and a customer's number gets up to 3 texts a day. This protects the SMS credit, and people whose number is used by someone else.
+- The customer's text never includes anything typed at checkout. Otherwise anyone could send their own message to a stranger in the shop's name.
+- If a text can't be sent, the order is still saved, and the reason is in Railway's logs. It isn't sent again.
