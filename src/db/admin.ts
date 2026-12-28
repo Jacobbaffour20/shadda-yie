@@ -108,7 +108,7 @@ const productSchema = z.object({
   priceCents: z
     .int("Enter a price, such as 29.00.")
     .min(1, "The price must be above 0.")
-    .max(1_000_000, "The price can't be above $10,000."),
+    .max(10_000_000, "The price can't be above GH₵100,000."),
   isHidden: z.boolean(),
   colors: z
     .array(

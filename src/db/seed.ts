@@ -4,7 +4,7 @@ import { productColors, products as productsTable, variants } from "./schema.ts"
 type SeedProduct = {
   name: string;
   category: "T-shirts" | "Hoodies" | "Shoes" | "Shirts";
-  /** Price in US cents: 2900 is $29.00. */
+  /** Price in pesewas: 2900 is GH₵29.00. */
   priceCents: number;
   colors: { name: string; hex: string; image: string }[];
 };

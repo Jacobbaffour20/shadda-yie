@@ -4,6 +4,13 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Prices in Ghana cedis
+
+- All prices are now shown and entered in cedis (GH₵) instead of US dollars.
+- The numbers were not converted: $29.00 became GH₵29.00. The starter prices were placeholders anyway.
+- Raised the highest price allowed from 10,000 to 100,000.
+- **Checked:** 28 automated tests, lint, types, production build, and the product page in the browser.
+
 ### Cash on delivery
 
 - Customers can now order on the live shop and pay in cash when the order arrives. The setting that kept checkout off there is gone.
@@ -98,7 +105,6 @@ What changed and why, newest first. For how the project works now, see the [READ
 - Replace the placeholder names, prices, sizes and stock.
 - Tell the owner when a new order arrives, for example by email.
 - Decide whether to charge for delivery, and which areas to deliver to. Neither is shown at checkout.
-- Check that the currency is right. Prices are shown in US dollars.
 - Connect a payment provider, if online payment is wanted.
 - Give Railway access to the repository on GitHub. Until then, pushes don't publish.
 - Decide how to back up the live shop's data. Scheduled backups need Railway's Pro plan.

@@ -157,7 +157,7 @@ const ProductForm = ({ product, categories }: Props) => {
         </div>
         <div>
           <label htmlFor="price" className={labelStyle}>
-            Price in US dollars
+            Price in cedis (GH₵)
           </label>
           <input
             id="price"

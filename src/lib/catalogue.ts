@@ -16,7 +16,7 @@ export type Product = {
   id: number;
   name: string;
   category: string;
-  /** Whole US cents, so that sums are exact. */
+  /** Whole pesewas, so that sums are exact. */
   priceCents: number;
   isHidden: boolean;
   colors: ProductColor[];

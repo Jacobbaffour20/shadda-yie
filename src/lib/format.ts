@@ -1,9 +1,10 @@
-const priceFormat = new Intl.NumberFormat("en-US", {
+const priceFormat = new Intl.NumberFormat("en-GH", {
   style: "currency",
-  currency: "USD",
+  currency: "GHS",
 });
 
-export const formatPrice = (cents: number) => priceFormat.format(cents / 100);
+/** Prices are kept in pesewas: 2900 is GH₵29.00. */
+export const formatPrice = (pesewas: number) => priceFormat.format(pesewas / 100);
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",

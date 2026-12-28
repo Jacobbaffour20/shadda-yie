@@ -139,7 +139,7 @@ When an order is placed, the server:
 
 Sending the same order twice makes one order. Order lines keep the name and price from the time of the order.
 
-**Payment is cash on delivery.** Checkout asks for a phone number so that delivery can be arranged. The postal code is optional.
+**Payment is cash on delivery, in Ghana cedis.** The currency is set in `src/lib/format.ts`, and prices are stored in whole pesewas. Checkout asks for a phone number so that delivery can be arranged. The postal code is optional.
 
 To limit fake orders, which cost nothing to place:
 
