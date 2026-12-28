@@ -104,3 +104,12 @@ export const products: Product[] = [
     ],
   },
 ];
+
+export const getProduct = (id: number) =>
+  products.find((product) => product.id === id);
+
+// TODO: placeholder sizes. Replace them with what is really in stock.
+export const sizesFor = (product: Product): string[] =>
+  product.category === "Shoes"
+    ? ["US 7", "US 8", "US 9", "US 10", "US 11"]
+    : ["S", "M", "L", "XL"];

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import CartLink from "@/components/CartLink";
 
 const Navbar = () => {
   return (
@@ -12,12 +13,15 @@ const Navbar = () => {
           <Image src="/logo.png" alt="" width={36} height={36} />
           <span className="text-lg font-semibold tracking-tight">Shadda Yie</span>
         </Link>
-        <Link
-          href="#products"
-          className="rounded-full bg-brand px-4 py-2 text-sm font-medium hover:bg-brand-dark"
-        >
-          Shop all
-        </Link>
+        <div className="flex items-center gap-2">
+          <CartLink />
+          <Link
+            href="/#products"
+            className="rounded-full bg-brand px-4 py-2 text-sm font-medium hover:bg-brand-dark"
+          >
+            Shop all
+          </Link>
+        </div>
       </nav>
     </header>
   );

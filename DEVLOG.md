@@ -4,6 +4,16 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Product pages and cart
+
+- Each product has its own page with colour and size choices and an "Add to cart" button. The colour picked in the grid carries over to the page.
+- Added a cart page with quantities, removal and a subtotal, and a cart link with an item count in the navbar.
+- The cart is kept in the browser, because there are no user accounts or database yet.
+- Sizes are placeholders set by category.
+- There is no checkout button. Taking payment needs a payment account, and the cart page says checkout isn't available yet.
+- "Shop all" now goes to the homepage grid from any page.
+- **Checked:** lint, production build, and the full flow in the browser at desktop and phone sizes: choosing a colour and size, adding, changing quantity, removing, reloading, and loading a damaged saved cart.
+
 ### Documentation
 
 - Replaced the default Next.js README with one about this project, and started this log.
@@ -34,6 +44,6 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## Still to do
 
-- Replace the placeholder names and prices.
-- Build product pages, the cart and checkout.
+- Replace the placeholder names, prices and sizes.
+- Build checkout and connect a payment provider.
 - Confirm the rights to use the product photos, some of which show Nike and Jordan shoes.
