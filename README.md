@@ -110,7 +110,9 @@ Then log in at http://localhost:3000/admin.
 
 ## Hosting on Railway
 
-The site is set up to run as one Railway service with a volume.
+The live site is https://shop-production-b8f573b4.up.railway.app. It is the `shop` service in the `shadda-yie` Railway project, and it publishes the `backend-and-dashboard` branch.
+
+To set it up again from nothing:
 
 1. Create a service from this GitHub repository, and choose the branch to publish.
 2. Attach a volume to it, with the mount path `/data`. The database and uploaded photos are kept there. The site refuses to run without one, because every deploy would erase them.
@@ -124,7 +126,7 @@ Good to know:
 - Pushing to the chosen branch publishes it. The site is offline briefly each time, because only one copy can use the volume.
 - Keep it to one replica.
 - The live shop has its own products, orders and photos, separate from those on your computer. It begins with the starter products.
-- Turn on backups for the volume, because it holds the only copy of the live shop's data.
+- The volume holds the only copy of the live shop's data. Scheduled backups need Railway's Pro plan.
 
 ## How the cart and orders work
 

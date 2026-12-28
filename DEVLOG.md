@@ -4,6 +4,12 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Live on Railway
+
+- The shop is online at https://shop-production-b8f573b4.up.railway.app, published from the `backend-and-dashboard` branch.
+- For about the first minute, Railway's network returned a few 404s for pages that exist, while the new address spread. They never reached the shop, and 150 out of 150 later requests loaded.
+- **Checked on the live site:** product pages, photos and the cart; admin pages and photo uploads refuse visitors who aren't logged in; checkout is off.
+
 ### Ready to host on Railway
 
 - Chose Railway because it offers permanent storage, so the database and photos can stay as they are. Most free hosting erases files on every restart.
@@ -11,7 +17,7 @@ What changed and why, newest first. For how the project works now, see the [READ
 - **Problem fixed:** the lock that stops two servers sharing a database could have kept the shop offline after a crash. A new container reuses process numbers, so an old lock can look active. Railway never runs two copies with one volume, so the lock isn't used there.
 - **Problem fixed:** anyone could lock the owner out of the dashboard with 10 wrong passwords. Wrong passwords are now counted for each visitor. The address comes from a header set by Railway and is trusted only there.
 - Pinned the Node and pnpm versions, so Railway builds with the ones that were tested.
-- **Checked:** 6 new automated tests (25 in total); lint, types, production build and `pnpm audit`; and a production copy with Railway's settings on Windows: empty volume, lockout, login, crash and restart. It has not been tested on Linux, which Railway uses.
+- **Checked:** 6 new automated tests (25 in total); lint, types, production build and `pnpm audit`; and a production copy with Railway's settings on Windows: empty volume, lockout, login, crash and restart. The first Railway build then confirmed that it works on Linux.
 
 ### Admin dashboard
 
@@ -81,6 +87,7 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 - Replace the placeholder names, prices, sizes and stock.
 - Connect a payment provider, and release the stock of orders that are never paid.
-- Turn on volume backups in Railway.
+- Decide how to back up the live shop's data. Scheduled backups need Railway's Pro plan.
+- If the shop moves to publishing from `starter`, merge first, then change the branch in Railway.
 - Limit how often one visitor can order, before turning checkout on.
 - Confirm the rights to use the product photos, some of which show Nike and Jordan shoes.
