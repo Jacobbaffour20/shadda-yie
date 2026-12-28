@@ -4,6 +4,10 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Logo in the admin area
+
+- On admin pages, the Shadda Yie logo now leads to the dashboard home (Orders) instead of the shop. In the shop it still leads to the homepage.
+
 ### Prices in Ghana cedis
 
 - All prices are now shown and entered in cedis (GH₵) instead of US dollars.

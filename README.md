@@ -49,6 +49,7 @@ Install packages with pnpm, not npm: the versions are locked in `pnpm-lock.yaml`
 | `src/app/uploads/[name]/route.ts` | Serves uploaded photos |
 | `src/components/admin/` | Dashboard forms and buttons |
 | `src/components/Navbar.tsx` | Top bar that stays in view |
+| `src/components/HomeLink.tsx` | The logo: leads to the shop, or to the dashboard on admin pages |
 | `src/components/ProductList.tsx` | Product grid; holds the selected category |
 | `src/components/CategoryFilter.tsx` | Category buttons; a hamburger menu below 640px |
 | `src/components/ProductCard.tsx` | One product in the grid; links to its page |

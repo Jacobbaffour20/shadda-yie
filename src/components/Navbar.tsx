@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import CartLink from "@/components/CartLink";
+import HomeLink from "@/components/HomeLink";
 
 const Navbar = () => {
   return (
@@ -9,10 +9,7 @@ const Navbar = () => {
         aria-label="Main"
         className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6"
       >
-        <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.png" alt="" width={36} height={36} />
-          <span className="text-lg font-semibold tracking-tight">Shadda Yie</span>
-        </Link>
+        <HomeLink />
         <div className="flex items-center gap-2">
           <CartLink />
           <Link
