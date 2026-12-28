@@ -4,6 +4,13 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Project paused
+
+- This was a trial to test ideas. Work stops here, and a new project is planned later.
+- The products, prices and stock are still placeholders.
+- Order texts are built but off, because the Arkesel details were never added. No real text has been sent.
+- The shop was still online at Railway when this was written, so it could still take orders and use Railway credit.
+
 ### Texts about new orders
 
 - Each new order can text the owner and the customer, through Arkesel. It is off until the Arkesel details are added in Railway.
