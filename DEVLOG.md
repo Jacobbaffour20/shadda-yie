@@ -4,6 +4,15 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Ready to host on Railway
+
+- Chose Railway because it offers permanent storage, so the database and photos can stay as they are. Most free hosting erases files on every restart.
+- On Railway, the database and photos are kept on the attached volume. The site refuses to run without one.
+- **Problem fixed:** the lock that stops two servers sharing a database could have kept the shop offline after a crash. A new container reuses process numbers, so an old lock can look active. Railway never runs two copies with one volume, so the lock isn't used there.
+- **Problem fixed:** anyone could lock the owner out of the dashboard with 10 wrong passwords. Wrong passwords are now counted for each visitor. The address comes from a header set by Railway and is trusted only there.
+- Pinned the Node and pnpm versions, so Railway builds with the ones that were tested.
+- **Checked:** 6 new automated tests (25 in total); lint, types, production build and `pnpm audit`; and a production copy with Railway's settings on Windows: empty volume, lockout, login, crash and restart. It has not been tested on Linux, which Railway uses.
+
 ### Admin dashboard
 
 - Added `/admin`, with one password-protected owner account, an order list, order details, and product editing with photo uploads.
@@ -72,6 +81,6 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 - Replace the placeholder names, prices, sizes and stock.
 - Connect a payment provider, and release the stock of orders that are never paid.
-- Move to a hosted Postgres database and online photo storage before going live.
-- Limit how often one visitor can order or try to log in, before the site goes live. The login limit is shared by everyone for now.
+- Turn on volume backups in Railway.
+- Limit how often one visitor can order, before turning checkout on.
 - Confirm the rights to use the product photos, some of which show Nike and Jordan shoes.

@@ -1,17 +1,17 @@
 import "server-only";
 import { createHmac, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDatabase } from "@/db";
 import { adminSessions } from "@/db/schema";
+import { createLoginLimit } from "@/lib/login-limit";
 import { isPasswordHash, verifyPassword } from "@/lib/password";
+import { isOnRailway } from "@/lib/railway";
 
 const COOKIE = "shadda-yie-admin";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_FAILURES = 10;
-const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 
 const passwordHash = () => {
   const hash = process.env.ADMIN_PASSWORD_HASH;
@@ -48,29 +48,32 @@ export const requireAdmin = async () => {
 };
 
 // Kept on globalThis, because the dev server reloads this file when code changes.
-const shared = globalThis as typeof globalThis & { shaddaLoginFailures?: number[] };
+const shared = globalThis as typeof globalThis & {
+  shaddaLoginLimit?: ReturnType<typeof createLoginLimit>;
+};
+const loginLimit = (shared.shaddaLoginLimit ??= createLoginLimit());
+
+/** Only Railway's own header is trusted. Elsewhere a visitor could send a fake one. */
+const visitorAddress = async () =>
+  (isOnRailway() && (await headers()).get("x-real-ip")) || "unknown";
 
 /** Returns an error message, or `null` once logged in. */
 export const logIn = async (password: string) => {
   const key = passwordHash();
   if (!key) return "No admin password has been set yet.";
 
-  const now = Date.now();
-  const recent = (shared.shaddaLoginFailures ?? []).filter(
-    (time) => time > now - FAILURE_WINDOW_MS,
-  );
-  if (recent.length >= MAX_FAILURES) {
+  const address = await visitorAddress();
+  // Counted before checking, so many guesses at once can't slip through.
+  if (!loginLimit.tryAttempt(address)) {
     return "Too many wrong passwords. Wait 15 minutes and try again.";
   }
-  // Counted before checking, so many guesses at once can't slip through.
-  shared.shaddaLoginFailures = [...recent, now];
   if (password.length > 1000 || !(await verifyPassword(password, key))) {
     return "Wrong password.";
   }
-  shared.shaddaLoginFailures = [];
+  loginLimit.clear(address);
 
   const token = randomBytes(32).toString("hex");
-  const expiresAt = new Date(now + SESSION_MS);
+  const expiresAt = new Date(Date.now() + SESSION_MS);
   const db = await getDatabase();
   await db.delete(adminSessions).where(lt(adminSessions.expiresAt, new Date()));
   await db.insert(adminSessions).values({ tokenHash: hashToken(token, key), expiresAt });

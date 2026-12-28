@@ -23,7 +23,7 @@ npm run dev           # development server at http://localhost:3000
 | `npm run build` | Makes a production build |
 | `npm run start` | Serves the production build |
 | `npm run lint` | Checks the code with ESLint |
-| `npm test` | Tests ordering and the admin logic, on a temporary database |
+| `npm test` | Tests ordering, the admin logic and the login limit, on temporary databases |
 | `npm run db:generate` | Creates a migration after `schema.ts` changes |
 | `npm run admin:password` | Sets the admin password |
 | `npm run db:reset` | Deletes the local database, **including all products and orders** |
@@ -70,6 +70,8 @@ Install packages with pnpm, not npm: the versions are locked in `pnpm-lock.yaml`
 | `src/lib/catalogue.ts` | Product types and the 10-per-item limit |
 | `src/lib/admin.ts` | Login, logout and the `requireAdmin` check |
 | `src/lib/password.ts` | Password hashing |
+| `src/lib/login-limit.ts` | Limits wrong passwords for each visitor |
+| `src/lib/railway.ts` | Tells whether the site is running on Railway |
 | `src/lib/checkout.ts` | Decides whether checkout is on |
 | `src/lib/format.ts` | Price formatting |
 | `public/products/` | Product photos |
@@ -82,7 +84,7 @@ The database is Postgres, running inside the app through [PGlite](https://pglite
 - **Where it is:** the `.shadda-yie` folder in your user folder. It is outside the project because OneDrive can corrupt a database it is syncing. Set `SHADDA_DB_DIR` to use another folder.
 - **One server at a time:** only one program can open it. A second dev server shows an "already in use" error.
 - **Changing tables:** edit `schema.ts`, run `npm run db:generate`, then restart the site.
-- **Going live:** this setup is for one computer. A live site needs a hosted Postgres database, and `src/db/index.ts` changed to connect to it.
+- **Live site:** the same database runs on Railway, stored on a volume. This suits one small server. A busier shop would need a hosted Postgres database, and `src/db/index.ts` changed to connect to it.
 
 ## Admin dashboard
 
@@ -101,10 +103,28 @@ Then log in at http://localhost:3000/admin.
 **Security**
 
 - Only a hash of the password is saved, in `.env.local`, which git ignores. Forgotten passwords can't be recovered: run the command again to set a new one, which also logs everyone out.
-- A login lasts 7 days. After 10 wrong passwords, login stops for 15 minutes for everyone.
+- A login lasts 7 days. After 10 wrong passwords, that visitor has to wait 15 minutes. On your own computer, everyone counts as one visitor.
 - Every admin page and action must call `requireAdmin()` first. The shared layout doesn't protect them.
 
 `src/db/seed.ts` only fills an empty database. Editing it doesn't change products that already exist.
+
+## Hosting on Railway
+
+The site is set up to run as one Railway service with a volume.
+
+1. Create a service from this GitHub repository, and choose the branch to publish.
+2. Attach a volume to it, with the mount path `/data`. The database and uploaded photos are kept there. The site refuses to run without one, because every deploy would erase them.
+3. Add the variable `ADMIN_PASSWORD_HASH`. Run `npm run admin:password` on your computer, then copy the value after `=` from `.env.local`. Never commit it or share it.
+4. Set the healthcheck path to `/`, so a broken version is never made live.
+5. Under Networking, generate a domain.
+
+Good to know:
+
+- Railway builds with the versions in `.node-version` and `packageManager`, and runs `npm run build` and `npm run start`.
+- Pushing to the chosen branch publishes it. The site is offline briefly each time, because only one copy can use the volume.
+- Keep it to one replica.
+- The live shop has its own products, orders and photos, separate from those on your computer. It begins with the starter products.
+- Turn on backups for the volume, because it holds the only copy of the live shop's data.
 
 ## How the cart and orders work
 
