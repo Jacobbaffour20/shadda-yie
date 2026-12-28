@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import ColorSwatches from "@/components/ColorSwatches";
-import type { Product } from "@/data/products";
+import type { Product } from "@/lib/catalogue";
 import { formatPrice } from "@/lib/format";
 
 const ProductCard = ({ product }: { product: Product }) => {
@@ -28,7 +28,7 @@ const ProductCard = ({ product }: { product: Product }) => {
         </div>
         <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-3">
           <h3 className="font-medium group-hover:underline">{product.name}</h3>
-          <p className="tabular-nums">{formatPrice(product.price)}</p>
+          <p className="tabular-nums">{formatPrice(product.priceCents)}</p>
         </div>
       </Link>
       <div className="mt-2">

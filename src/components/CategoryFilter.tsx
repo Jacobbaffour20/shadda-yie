@@ -1,19 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { categories, type Category } from "@/data/products";
-
-export type Filter = "All" | Category;
-
-const filters: Filter[] = ["All", ...categories];
 
 type Props = {
-  value: Filter;
-  onChange: (filter: Filter) => void;
+  options: string[];
+  value: string;
+  onChange: (option: string) => void;
 };
 
 /** A row of buttons, collapsed into a hamburger menu below the `sm` breakpoint. */
-const CategoryFilter = ({ value, onChange }: Props) => {
+const CategoryFilter = ({ options, value, onChange }: Props) => {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -38,8 +34,8 @@ const CategoryFilter = ({ value, onChange }: Props) => {
     };
   }, [open]);
 
-  const select = (filter: Filter) => {
-    onChange(filter);
+  const select = (option: string) => {
+    onChange(option);
     if (open) {
       setOpen(false);
       toggle.current?.focus();
@@ -76,7 +72,7 @@ const CategoryFilter = ({ value, onChange }: Props) => {
         aria-label="Filter by category"
         className={`${open ? "flex" : "hidden"} absolute top-full right-0 z-[5] mt-2 w-48 flex-col gap-1 rounded-xl border border-neutral-200 bg-white p-2 shadow-lg sm:static sm:mt-0 sm:flex sm:w-auto sm:flex-row sm:gap-2 sm:rounded-none sm:border-0 sm:p-0 sm:shadow-none`}
       >
-        {filters.map((option) => (
+        {options.map((option) => (
           <button
             key={option}
             type="button"

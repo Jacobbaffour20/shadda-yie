@@ -1,4 +1,4 @@
-import type { Product, ProductColor } from "@/data/products";
+import type { Product, ProductColor } from "@/lib/catalogue";
 
 type Props = {
   product: Product;

@@ -4,38 +4,36 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import ColorSwatches from "@/components/ColorSwatches";
-import { sizesFor, type Product, type ProductColor } from "@/data/products";
-import { addToCart, MAX_QUANTITY, useCart } from "@/lib/cart";
+import { addToCart, maxQuantity, useCart } from "@/lib/cart";
+import type { Product } from "@/lib/catalogue";
 import { formatPrice } from "@/lib/format";
 
 type Props = {
   product: Product;
-  initialColor: ProductColor;
+  initialColor: string;
 };
 
 type Status = "idle" | "needs-size" | "added";
 
 const ProductDetails = ({ product, initialColor }: Props) => {
-  const [color, setColor] = useState(initialColor);
+  const [colorName, setColorName] = useState(initialColor);
   const [size, setSize] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const cart = useCart();
 
-  const inCart =
-    cart?.find(
-      (item) =>
-        item.productId === product.id &&
-        item.color === color.name &&
-        item.size === size,
-    )?.quantity ?? 0;
-  const isFull = inCart >= MAX_QUANTITY;
+  // Looked up by name, so that fresh stock from the server is picked up.
+  const color = product.colors.find(({ name }) => name === colorName) ?? product.colors[0];
+  const variant = color.variants.find((option) => option.size === size);
+  const inCart = cart?.find((item) => item.variantId === variant?.id)?.quantity ?? 0;
+  const limit = variant ? maxQuantity(variant) : null;
+  const isFull = limit !== null && inCart >= limit;
 
   const add = () => {
-    if (!size) {
+    if (!variant) {
       setStatus("needs-size");
       return;
     }
-    addToCart({ productId: product.id, color: color.name, size, quantity: 1 });
+    addToCart(variant.id);
     setStatus("added");
   };
 
@@ -54,7 +52,7 @@ const ProductDetails = ({ product, initialColor }: Props) => {
       </div>
       <div className="md:pt-8">
         <h1 className="text-3xl font-semibold tracking-tight">{product.name}</h1>
-        <p className="mt-2 text-xl tabular-nums">{formatPrice(product.price)}</p>
+        <p className="mt-2 text-xl tabular-nums">{formatPrice(product.priceCents)}</p>
 
         <p className="mt-8 mb-2 text-sm">
           <span className="font-medium">Colour:</span> {color.name}
@@ -63,7 +61,7 @@ const ProductDetails = ({ product, initialColor }: Props) => {
           product={product}
           value={color}
           onChange={(next) => {
-            setColor(next);
+            setColorName(next.name);
             setStatus("idle");
           }}
         />
@@ -72,18 +70,20 @@ const ProductDetails = ({ product, initialColor }: Props) => {
           Size
         </p>
         <div role="group" aria-labelledby="size-label" className="flex flex-wrap gap-2">
-          {sizesFor(product).map((option) => (
+          {color.variants.map((option) => (
             <button
-              key={option}
+              key={option.id}
               type="button"
-              aria-pressed={option === size}
+              aria-pressed={option.size === size}
+              disabled={option.stock === 0}
+              title={option.stock === 0 ? "Out of stock" : undefined}
               onClick={() => {
-                setSize(option);
+                setSize(option.size);
                 setStatus("idle");
               }}
-              className="h-11 min-w-11 cursor-pointer rounded-lg border border-neutral-300 px-4 text-sm hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+              className="h-11 min-w-11 cursor-pointer rounded-lg border border-neutral-300 px-4 text-sm hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-white disabled:text-neutral-400 disabled:line-through"
             >
-              {option}
+              {option.size}
             </button>
           ))}
         </div>
@@ -106,7 +106,8 @@ const ProductDetails = ({ product, initialColor }: Props) => {
               </Link>
             </>
           )}
-          {isFull && ` You can add up to ${MAX_QUANTITY} of each item.`}
+          {limit === 0 && "Out of stock in this colour and size."}
+          {isFull && limit > 0 && ` That's all you can add of this one (${limit}).`}
         </p>
       </div>
     </div>

@@ -4,6 +4,32 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Admin dashboard
+
+- Added `/admin`, with one password-protected owner account, an order list, order details, and product editing with photo uploads.
+- The password is set with a command and stored only as a scrypt hash. Sessions are stored hashed in the database, so they can be ended and a copied database can't be used to log in.
+- Saving a product only changes the stock numbers that were edited, and refuses if that item sold in the meantime. Otherwise, a form left open could undo sales.
+- Products can be hidden but not deleted.
+- Uploaded photos are converted to one size and format, which also removes hidden details such as location.
+- Added a "Page not found" page. The default one turned black when the computer was in dark mode.
+- Product and order numbers can skip ahead after the server is stopped suddenly. This is normal for Postgres.
+- **Checked:** 10 new automated tests (19 in total); logged-out access to every admin page and action; repeated wrong passwords; a full order and product flow in the browser at desktop and phone sizes; lint, production build and `pnpm audit`.
+
+### Backend: database and orders
+
+- Products, prices, sizes and stock moved from `src/data/products.ts` into a Postgres database.
+- Added a checkout form, saved orders and a confirmation page. No payment is taken.
+- Chose PGlite, which runs Postgres inside the app, so development needs no account or installation. Moving to hosted Postgres later should keep the same tables and queries.
+- The database is kept outside the project folder, because the project is in OneDrive and syncing a live database can corrupt it.
+- Prices are now stored in whole cents, so sums are exact.
+- The cart now stores item numbers, so carts saved by the earlier version start empty.
+- Sizes that are out of stock can't be chosen, and the cart says when there isn't enough stock.
+- Checkout is off on a live site by default, because it collects personal details and there is no payment or admin area.
+- The confirmation page leaves out the name, email and address, since anyone with the link can open it.
+- **Bug found and fixed:** in development, the first page after a restart failed, because React's development tools can't handle a page that is still opening the database. The database now opens when the server starts.
+- `pnpm-workspace.yaml` also forces a patched `esbuild` for a development tool.
+- **Checked:** 9 automated tests covering totals, stock, duplicates and bad input; the full flow in the browser; restarting after a crash; lint, production build and `pnpm audit`.
+
 ### Product pages and cart
 
 - Each product has its own page with colour and size choices and an "Add to cart" button. The colour picked in the grid carries over to the page.
@@ -44,6 +70,8 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## Still to do
 
-- Replace the placeholder names, prices and sizes.
-- Build checkout and connect a payment provider.
+- Replace the placeholder names, prices, sizes and stock.
+- Connect a payment provider, and release the stock of orders that are never paid.
+- Move to a hosted Postgres database and online photo storage before going live.
+- Limit how often one visitor can order or try to log in, before the site goes live. The login limit is shared by everyone for now.
 - Confirm the rights to use the product photos, some of which show Nike and Jordan shoes.

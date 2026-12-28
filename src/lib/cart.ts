@@ -1,52 +1,30 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getProduct, sizesFor } from "@/data/products";
+import { MAX_QUANTITY, type Product, type Variant } from "@/lib/catalogue";
 
-export type CartItem = {
-  productId: number;
-  color: string;
-  size: string;
-  quantity: number;
-};
+export type CartItem = { variantId: number; quantity: number };
 
-export const MAX_QUANTITY = 10;
-
-const STORAGE_KEY = "shadda-yie-cart";
+const STORAGE_KEY = "shadda-yie-cart-v2";
 const listeners = new Set<() => void>();
 let items: CartItem[] | null = null;
 
 const clamp = (quantity: number) =>
   Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity)));
 
-const isSame = (a: CartItem, b: CartItem) =>
-  a.productId === b.productId && a.color === b.color && a.size === b.size;
-
-/** Saved carts can be edited or outlive a product, so keep only lines that still make sense. */
+/** Saved carts can be edited or damaged, so keep only lines that make sense. */
 const parse = (raw: string | null): CartItem[] => {
   if (!raw) return [];
   try {
     const saved: unknown = JSON.parse(raw);
     if (!Array.isArray(saved)) return [];
-    return saved.flatMap((item): CartItem[] => {
-      const product = getProduct(Number(item?.productId));
-      if (
-        !product ||
-        !product.colors.some(({ name }) => name === item.color) ||
-        !sizesFor(product).includes(item.size) ||
-        !Number.isFinite(item.quantity)
-      ) {
-        return [];
+    const quantities = new Map<number, number>();
+    for (const item of saved) {
+      if (Number.isInteger(item?.variantId) && Number.isFinite(item.quantity)) {
+        quantities.set(item.variantId, clamp(item.quantity));
       }
-      return [
-        {
-          productId: product.id,
-          color: item.color,
-          size: item.size,
-          quantity: clamp(item.quantity),
-        },
-      ];
-    });
+    }
+    return [...quantities].map(([variantId, quantity]) => ({ variantId, quantity }));
   } catch {
     return [];
   }
@@ -87,29 +65,58 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-export const addToCart = (item: CartItem) => {
+export const addToCart = (variantId: number) => {
   const current = getItems();
   save(
-    current.some((line) => isSame(line, item))
-      ? current.map((line) =>
-          isSame(line, item)
-            ? { ...line, quantity: clamp(line.quantity + item.quantity) }
-            : line,
+    current.some((item) => item.variantId === variantId)
+      ? current.map((item) =>
+          item.variantId === variantId
+            ? { ...item, quantity: clamp(item.quantity + 1) }
+            : item,
         )
-      : [...current, { ...item, quantity: clamp(item.quantity) }],
+      : [...current, { variantId, quantity: 1 }],
   );
 };
 
-export const setQuantity = (item: CartItem, quantity: number) =>
+export const setQuantity = (variantId: number, quantity: number) =>
   save(
-    getItems().map((line) =>
-      isSame(line, item) ? { ...line, quantity: clamp(quantity) } : line,
+    getItems().map((item) =>
+      item.variantId === variantId ? { ...item, quantity: clamp(quantity) } : item,
     ),
   );
 
-export const removeFromCart = (item: CartItem) =>
-  save(getItems().filter((line) => !isSame(line, item)));
+export const removeFromCart = (variantId: number) =>
+  save(getItems().filter((item) => item.variantId !== variantId));
 
-/** The cart lines, or `null` until the browser has loaded the saved cart. */
+export const clearCart = () => save([]);
+
+/** The cart items, or `null` until the browser has loaded the saved cart. */
 export const useCart = () =>
   useSyncExternalStore<CartItem[] | null>(subscribe, getItems, () => null);
+
+export const maxQuantity = (variant: Variant) => Math.min(MAX_QUANTITY, variant.stock);
+
+/** Matches cart items to products. Items that are no longer sold are left out. */
+export const getCartLines = (cart: CartItem[], products: Product[]) => {
+  const byVariant = new Map(
+    products.flatMap((product) =>
+      product.colors.flatMap((color) =>
+        color.variants.map((variant) => [variant.id, { product, color, variant }] as const),
+      ),
+    ),
+  );
+  const lines = cart.flatMap(({ variantId, quantity }) => {
+    const match = byVariant.get(variantId);
+    return match ? [{ ...match, quantity }] : [];
+  });
+  return {
+    lines,
+    totalCents: lines.reduce(
+      (total, { product, quantity }) => total + product.priceCents * quantity,
+      0,
+    ),
+    canOrder:
+      lines.length > 0 &&
+      lines.every(({ variant, quantity }) => quantity <= maxQuantity(variant)),
+  };
+};

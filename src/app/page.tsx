@@ -1,7 +1,13 @@
 import Image from "next/image";
 import ProductList from "@/components/ProductList";
+import { getDatabase } from "@/db";
+import { listProducts } from "@/db/catalogue";
 
-const Homepage = () => {
+export const dynamic = "force-dynamic";
+
+const Homepage = async () => {
+  const products = await listProducts(await getDatabase());
+
   return (
     <main className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6">
       <h1 className="mb-12">
@@ -15,7 +21,7 @@ const Homepage = () => {
           className="h-auto w-full"
         />
       </h1>
-      <ProductList />
+      <ProductList products={products} />
     </main>
   );
 };
