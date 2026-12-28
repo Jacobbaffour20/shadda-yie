@@ -87,6 +87,7 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 - Replace the placeholder names, prices, sizes and stock.
 - Connect a payment provider, and release the stock of orders that are never paid.
+- Give Railway access to the repository on GitHub. The first push after going live didn't publish by itself, and missing access is the likely reason.
 - Decide how to back up the live shop's data. Scheduled backups need Railway's Pro plan.
 - If the shop moves to publishing from `starter`, merge first, then change the branch in Railway.
 - Limit how often one visitor can order, before turning checkout on.

@@ -123,7 +123,7 @@ To set it up again from nothing:
 Good to know:
 
 - Railway builds with the versions in `.node-version` and `packageManager`, and runs `npm run build` and `npm run start`.
-- Pushing to the chosen branch publishes it. The site is offline briefly each time, because only one copy can use the volume.
+- Pushing to the chosen branch publishes it, once Railway has been given access to the repository on GitHub. Without that, use "Deploy Latest Commit" in Railway. The site is offline briefly each time, because only one copy can use the volume.
 - Keep it to one replica.
 - The live shop has its own products, orders and photos, separate from those on your computer. It begins with the starter products.
 - The volume holds the only copy of the live shop's data. Scheduled backups need Railway's Pro plan.
