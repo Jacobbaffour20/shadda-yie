@@ -9,6 +9,7 @@ What changed and why, newest first. For how the project works now, see the [READ
 - The shop is online at https://shadda-yie.up.railway.app, published from the `backend-and-dashboard` branch.
 - The first address, `shop-production-b8f573b4.up.railway.app`, was replaced with this shorter one and no longer works.
 - For about the first minute, Railway's network returned a few 404s for pages that exist, while the new address spread. They never reached the shop, and 150 out of 150 later requests loaded.
+- **Problem found:** adding the admin password made Railway build the old `starter` branch, because it can't read the repository's branches without access on GitHub. That build failed, so the shop wasn't affected. Reconnecting the right branch fixed that deployment, but it can happen again until access is given.
 - **Checked on the live site:** product pages, photos and the cart; admin pages and photo uploads refuse visitors who aren't logged in; checkout is off.
 
 ### Ready to host on Railway
@@ -88,7 +89,7 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 - Replace the placeholder names, prices, sizes and stock.
 - Connect a payment provider, and release the stock of orders that are never paid.
-- Give Railway access to the repository on GitHub. The first push after going live didn't publish by itself, and missing access is the likely reason.
+- Give Railway access to the repository on GitHub. Until then, pushes don't publish.
 - Decide how to back up the live shop's data. Scheduled backups need Railway's Pro plan.
 - If the shop moves to publishing from `starter`, merge first, then change the branch in Railway.
 - Limit how often one visitor can order, before turning checkout on.
