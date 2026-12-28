@@ -6,7 +6,8 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ### Live on Railway
 
-- The shop is online at https://shop-production-b8f573b4.up.railway.app, published from the `backend-and-dashboard` branch.
+- The shop is online at https://shadda-yie.up.railway.app, published from the `backend-and-dashboard` branch.
+- The first address, `shop-production-b8f573b4.up.railway.app`, was replaced with this shorter one and no longer works.
 - For about the first minute, Railway's network returned a few 404s for pages that exist, while the new address spread. They never reached the shop, and 150 out of 150 later requests loaded.
 - **Checked on the live site:** product pages, photos and the cart; admin pages and photo uploads refuse visitors who aren't logged in; checkout is off.
 

@@ -110,7 +110,7 @@ Then log in at http://localhost:3000/admin.
 
 ## Hosting on Railway
 
-The live site is https://shop-production-b8f573b4.up.railway.app. It is the `shop` service in the `shadda-yie` Railway project, and it publishes the `backend-and-dashboard` branch.
+The live site is https://shadda-yie.up.railway.app. It is the `shop` service in the `shadda-yie` Railway project, and it publishes the `backend-and-dashboard` branch.
 
 To set it up again from nothing:
 
