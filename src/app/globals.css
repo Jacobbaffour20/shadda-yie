@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* Sampled from the logo and banner. */
+  --color-brand: #fbc23c;
+  --color-brand-dark: #f0b11f;
+  --color-ink: #333333;
+}

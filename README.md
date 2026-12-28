@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shadda Yie
 
-## Getting Started
+An online clothing store, built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS 4.
 
-First, run the development server:
+For what changed and why, see the [development log](DEVLOG.md).
+
+## Status
+
+The homepage works. There are no product pages, cart or checkout yet, and **product names and prices are placeholders**.
+
+## Running it
+
+Run these from the folder that contains `package.json`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx pnpm@10 install   # first time, or after dependencies change
+npm run dev           # development server at http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm run build` | Makes a production build |
+| `npm run start` | Serves the production build |
+| `npm run lint` | Checks the code with ESLint |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Stop the development server before running a build, because both write to `.next`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Install packages with pnpm, not npm: the versions are locked in `pnpm-lock.yaml`.
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
+| Path | Purpose |
+| --- | --- |
+| `src/app/layout.tsx` | Page shell: fonts, browser title, navbar and footer |
+| `src/app/page.tsx` | Homepage: banner and product list |
+| `src/app/globals.css` | Tailwind setup and brand colours (`brand`, `brand-dark`, `ink`) |
+| `src/components/Navbar.tsx` | Top bar that stays in view |
+| `src/components/ProductList.tsx` | Product grid; holds the selected category |
+| `src/components/CategoryFilter.tsx` | Category buttons; a hamburger menu below 640px |
+| `src/components/ProductCard.tsx` | One product: photo, price and colour swatches |
+| `src/components/Footer.tsx` | Footer |
+| `src/data/products.ts` | All product data |
+| `public/products/` | Product photos |
+| `pnpm-workspace.yaml` | Forces a patched `postcss` version |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Changing products
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Edit `src/data/products.ts`. Each product has an `id`, `name`, `category`, `price` in US dollars, and at least one colour. The first colour is shown by default.
 
-## Deploy on Vercel
+```ts
+{
+  id: 9,
+  name: "Example Tee",
+  category: "T-shirts",
+  price: 25,
+  colors: [{ name: "Grey", hex: "#6e6c70", image: "/products/9g.png" }],
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Photos:** put them in `public/products/`. The existing ones are 800 × 1200 PNGs, named by product number and colour (`1g.png` is product 1 in grey). Keep the 2:3 shape so the grid lines up.
+- **New category:** add it to both the `Category` type and the `categories` list in the same file. The filter picks it up from there.

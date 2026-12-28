@@ -1,7 +1,23 @@
+import Image from "next/image";
+import ProductList from "@/components/ProductList";
+
 const Homepage = () => {
   return (
-    <div className=''>Homepage</div>
-  )
-}
+    <main className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6">
+      <h1 className="mb-12">
+        <Image
+          src="/featured.png"
+          alt="Show your style."
+          width={1728}
+          height={576}
+          priority
+          sizes="(min-width: 1280px) 1232px, 100vw"
+          className="h-auto w-full"
+        />
+      </h1>
+      <ProductList />
+    </main>
+  );
+};
 
-export default Homepage
+export default Homepage;
