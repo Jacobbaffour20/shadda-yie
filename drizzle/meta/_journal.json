@@ -15,6 +15,13 @@
       "when": 1798460426046,
       "tag": "0001_parallel_centennial",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798470827129,
+      "tag": "0002_cash_on_delivery",
+      "breakpoints": true
     }
   ]
 }

@@ -1,8 +1,8 @@
 import type { OrderStatus as Status } from "@/db/schema";
 
 const styles: Record<Status, { label: string; className: string }> = {
-  awaiting_payment: { label: "Awaiting payment", className: "bg-amber-100 text-amber-950" },
-  sent: { label: "Sent", className: "bg-green-100 text-green-950" },
+  awaiting_delivery: { label: "To deliver", className: "bg-amber-100 text-amber-950" },
+  delivered: { label: "Delivered and paid", className: "bg-green-100 text-green-950" },
   cancelled: { label: "Cancelled", className: "bg-neutral-200 text-neutral-800" },
 };
 

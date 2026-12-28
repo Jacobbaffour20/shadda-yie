@@ -6,7 +6,7 @@ For what changed and why, see the [development log](DEVLOG.md).
 
 ## Status
 
-Products, stock, the cart, test orders and the admin dashboard work. There is no payment yet, and **product names, prices, sizes and stock are placeholders**.
+Products, stock, the cart, orders paid in cash on delivery, and the admin dashboard work. There is no online payment, and **product names, prices, sizes and stock are placeholders**.
 
 ## Running it
 
@@ -70,9 +70,8 @@ Install packages with pnpm, not npm: the versions are locked in `pnpm-lock.yaml`
 | `src/lib/catalogue.ts` | Product types and the 10-per-item limit |
 | `src/lib/admin.ts` | Login, logout and the `requireAdmin` check |
 | `src/lib/password.ts` | Password hashing |
-| `src/lib/login-limit.ts` | Limits wrong passwords for each visitor |
+| `src/lib/visitor-limit.ts`, `src/lib/visitor.ts` | Limit wrong passwords and orders for each visitor |
 | `src/lib/railway.ts` | Tells whether the site is running on Railway |
-| `src/lib/checkout.ts` | Decides whether checkout is on |
 | `src/lib/format.ts` | Price formatting |
 | `public/products/` | Product photos |
 | `pnpm-workspace.yaml` | Forces a patched `postcss` version |
@@ -96,7 +95,7 @@ npm run admin:password
 
 Then log in at http://localhost:3000/admin.
 
-- **Orders:** see every order, mark it as sent, or cancel it. Cancelling puts its items back in stock and can't be undone.
+- **Orders:** see every order with the customer's phone number and address, and the cash to collect. Mark an order as delivered and paid once you have the money, or cancel it, for example if the customer refuses it. Cancelling puts its items back in stock and can't be undone.
 - **Products:** add and edit products, colours, sizes, stock and photos. Untick "Show in the shop" to hide a product. There is no delete, so nothing is lost by mistake.
 - **Photos:** JPG, PNG or WebP, up to 10 MB. They are resized to 800 × 1200 with a light background to match the others, and saved in `.shadda-yie/uploads`.
 
@@ -140,4 +139,11 @@ When an order is placed, the server:
 
 Sending the same order twice makes one order. Order lines keep the name and price from the time of the order.
 
-**Checkout is off on a live site.** It collects names and addresses but can't take payment yet, so it only works with `npm run dev`, or when `ENABLE_TEST_CHECKOUT=true` is set. Test orders do reduce stock.
+**Payment is cash on delivery.** Checkout asks for a phone number so that delivery can be arranged. The postal code is optional.
+
+To limit fake orders, which cost nothing to place:
+
+- One order can have up to 20 items in total.
+- On the live site, one visitor can place up to 10 orders an hour. People sharing an internet connection can count as one visitor.
+
+**Nobody is told when an order arrives.** The shop sends no emails, so check the dashboard regularly.

@@ -43,7 +43,7 @@ const OrderPage = async ({ params }: { params: Promise<{ id: string }> }) => {
             ))}
           </ul>
           <div className="mt-4 flex justify-between text-lg font-semibold">
-            <p>Total</p>
+            <p>{order.status === "awaiting_delivery" ? "Cash to collect" : "Total"}</p>
             <p className="tabular-nums">{formatPrice(order.totalCents)}</p>
           </div>
           <OrderActions key={order.status} id={order.id} status={order.status} />
@@ -57,10 +57,17 @@ const OrderPage = async ({ params }: { params: Promise<{ id: string }> }) => {
             <br />
             {order.address}
             <br />
-            {order.city}, {order.postalCode}
+            {[order.city, order.postalCode].filter(Boolean).join(", ")}
             <br />
             {order.country}
           </address>
+          {order.phone && (
+            <p className="mt-3">
+              <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} className="underline">
+                {order.phone}
+              </a>
+            </p>
+          )}
           <p className="mt-3 wrap-anywhere">{order.email}</p>
           <p className="mt-6 text-neutral-600">Placed {formatDate(order.createdAt)}</p>
         </section>

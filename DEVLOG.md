@@ -4,6 +4,14 @@ What changed and why, newest first. For how the project works now, see the [READ
 
 ## 2026-12-28
 
+### Cash on delivery
+
+- Customers can now order on the live shop and pay in cash when the order arrives. The setting that kept checkout off there is gone.
+- Checkout asks for a phone number, because delivery and payment have to be arranged with the customer. The postal code is optional.
+- Orders are now "To deliver", "Delivered and paid" or "Cancelled". With cash on delivery, delivery and payment happen together, so there is one step for both. Existing orders are converted automatically.
+- Added limits, because these orders cost nothing to place and each one takes stock: 20 items per order, and 10 orders an hour for each visitor to the live site.
+- **Checked:** 27 automated tests; upgrading a database with old orders; lint, types and production build; and, in the browser on a production copy at phone size, ordering, a wrong phone number, the hourly limit, and marking an order as delivered.
+
 ### Live on Railway
 
 - The shop is online at https://shadda-yie.up.railway.app, published from the `backend-and-dashboard` branch.
@@ -88,9 +96,11 @@ What changed and why, newest first. For how the project works now, see the [READ
 ## Still to do
 
 - Replace the placeholder names, prices, sizes and stock.
-- Connect a payment provider, and release the stock of orders that are never paid.
+- Tell the owner when a new order arrives, for example by email.
+- Decide whether to charge for delivery, and which areas to deliver to. Neither is shown at checkout.
+- Check that the currency is right. Prices are shown in US dollars.
+- Connect a payment provider, if online payment is wanted.
 - Give Railway access to the repository on GitHub. Until then, pushes don't publish.
 - Decide how to back up the live shop's data. Scheduled backups need Railway's Pro plan.
 - If the shop moves to publishing from `starter`, merge first, then change the branch in Railway.
-- Limit how often one visitor can order, before turning checkout on.
 - Confirm the rights to use the product photos, some of which show Nike and Jordan shoes.

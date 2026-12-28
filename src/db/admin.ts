@@ -35,15 +35,15 @@ export const getFullOrder = async (db: Database, id: number) => {
 
 /** What each status can change to. A cancelled order is final. */
 const nextStatuses: Record<OrderStatus, OrderStatus[]> = {
-  awaiting_payment: ["sent", "cancelled"],
-  sent: ["awaiting_payment"],
+  awaiting_delivery: ["delivered", "cancelled"],
+  delivered: ["awaiting_delivery"],
   cancelled: [],
 };
 
 const statusChangeSchema = z.object({
   id: z.int().positive(),
-  from: z.enum(["awaiting_payment", "sent", "cancelled"]),
-  to: z.enum(["awaiting_payment", "sent", "cancelled"]),
+  from: z.enum(["awaiting_delivery", "delivered", "cancelled"]),
+  to: z.enum(["awaiting_delivery", "delivered", "cancelled"]),
 });
 export type StatusChange = z.input<typeof statusChangeSchema>;
 

@@ -16,9 +16,7 @@ import { formatPrice } from "@/lib/format";
 const stepButton =
   "size-11 cursor-pointer rounded-full text-lg hover:bg-neutral-100 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent";
 
-type Props = { products: Product[]; checkoutEnabled: boolean };
-
-const CartView = ({ products, checkoutEnabled }: Props) => {
+const CartView = ({ products }: { products: Product[] }) => {
   const cart = useCart();
 
   // Drops items that are no longer sold, so the count in the navbar stays right.
@@ -132,12 +130,8 @@ const CartView = ({ products, checkoutEnabled }: Props) => {
         <p>Subtotal</p>
         <p className="tabular-nums">{formatPrice(totalCents)}</p>
       </div>
-      {!checkoutEnabled && (
-        <p className="mt-2 text-sm text-neutral-600">
-          Online checkout isn&apos;t available yet. Your cart is saved in this browser.
-        </p>
-      )}
-      {checkoutEnabled && canOrder && (
+      <p className="mt-2 text-sm text-neutral-600">Pay in cash when your order arrives.</p>
+      {canOrder && (
         <Link
           href="/checkout"
           className="mt-6 block rounded-full bg-brand px-6 py-3 text-center font-medium hover:bg-brand-dark"

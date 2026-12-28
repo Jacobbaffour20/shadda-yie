@@ -57,7 +57,8 @@ export const variants = pgTable(
   ],
 );
 
-export const orderStatuses = ["awaiting_payment", "sent", "cancelled"] as const;
+/** Payment is in cash on delivery, so an order is delivered and paid at the same moment. */
+export const orderStatuses = ["awaiting_delivery", "delivered", "cancelled"] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
 
 export const orders = pgTable("orders", {
@@ -66,12 +67,15 @@ export const orders = pgTable("orders", {
   publicId: uuid("public_id").notNull().unique().defaultRandom(),
   /** Sent by the browser, so that submitting twice makes only one order. */
   requestId: text("request_id").notNull().unique(),
-  status: text({ enum: orderStatuses }).notNull().default("awaiting_payment"),
+  status: text({ enum: orderStatuses }).notNull().default("awaiting_delivery"),
   totalCents: integer("total_cents").notNull(),
   name: text().notNull(),
   email: text().notNull(),
+  /** Empty only on orders from before it was asked for. */
+  phone: text().notNull().default(""),
   address: text().notNull(),
   city: text().notNull(),
+  /** May be empty, as many places have none. */
   postalCode: text("postal_code").notNull(),
   country: text().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

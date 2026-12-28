@@ -16,6 +16,7 @@ before(async () => {
 const customer = {
   name: "Test Customer",
   email: "test@example.com",
+  phone: "+1 555 010 0000",
   address: "1 Test Street",
   city: "Testville",
   postalCode: "00000",
@@ -62,20 +63,20 @@ test("cancelling an order returns its stock once", async () => {
   const [{ id }] = (await listOrders(db, 1)).orders;
   assert.equal((await getFullOrder(db, id))?.email, customer.email);
   assert.equal(await firstStock(1), 7);
-  const cancel = { id, from: "awaiting_payment", to: "cancelled" };
+  const cancel = { id, from: "awaiting_delivery", to: "cancelled" };
   const results = await Promise.all([changeOrderStatus(db, cancel), changeOrderStatus(db, cancel)]);
   assert.equal(results.filter((result) => result.ok).length, 1);
   assert.equal(await firstStock(1), 10);
-  assert.equal((await changeOrderStatus(db, { id, from: "cancelled", to: "sent" })).ok, false);
+  assert.equal((await changeOrderStatus(db, { id, from: "cancelled", to: "delivered" })).ok, false);
 });
 
-test("sent orders can be put back but not cancelled", async () => {
+test("delivered orders can be put back but not cancelled", async () => {
   assert.ok((await order(1, 1)).ok);
   const [{ id }] = (await listOrders(db, 1)).orders;
-  assert.ok((await changeOrderStatus(db, { id, from: "awaiting_payment", to: "sent" })).ok);
-  assert.equal((await changeOrderStatus(db, { id, from: "sent", to: "cancelled" })).ok, false);
-  assert.equal((await changeOrderStatus(db, { id, from: "awaiting_payment", to: "cancelled" })).ok, false);
-  assert.ok((await changeOrderStatus(db, { id, from: "sent", to: "awaiting_payment" })).ok);
+  assert.ok((await changeOrderStatus(db, { id, from: "awaiting_delivery", to: "delivered" })).ok);
+  assert.equal((await changeOrderStatus(db, { id, from: "delivered", to: "cancelled" })).ok, false);
+  assert.equal((await changeOrderStatus(db, { id, from: "awaiting_delivery", to: "cancelled" })).ok, false);
+  assert.ok((await changeOrderStatus(db, { id, from: "delivered", to: "awaiting_delivery" })).ok);
 });
 
 test("saving without changes changes nothing", async () => {
@@ -155,7 +156,7 @@ test("removing a colour keeps old orders", async () => {
   assert.ok((await saveProduct(db, input)).ok);
   assert.equal((await getOrder(db, placed.orderId))?.items[0].color, "Grey");
   const [{ id }] = (await listOrders(db, 1)).orders;
-  assert.ok((await changeOrderStatus(db, { id, from: "awaiting_payment", to: "cancelled" })).ok);
+  assert.ok((await changeOrderStatus(db, { id, from: "awaiting_delivery", to: "cancelled" })).ok);
 });
 
 test("bad product details are refused", async () => {

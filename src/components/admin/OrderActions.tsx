@@ -51,19 +51,19 @@ const OrderActions = ({ id, status }: { id: number; status: OrderStatus }) => {
         </>
       ) : (
         <div className="flex flex-wrap gap-3">
-          {status === "awaiting_payment" && (
+          {status === "awaiting_delivery" && (
             <>
-              <button type="button" disabled={isPending} onClick={() => change("sent")} className={primaryButton}>
-                Mark as sent
+              <button type="button" disabled={isPending} onClick={() => change("delivered")} className={primaryButton}>
+                Mark as delivered and paid
               </button>
               <button type="button" disabled={isPending} onClick={() => setIsConfirming(true)} className={secondaryButton}>
                 Cancel order…
               </button>
             </>
           )}
-          {status === "sent" && (
-            <button type="button" disabled={isPending} onClick={() => change("awaiting_payment")} className={secondaryButton}>
-              Mark as not sent
+          {status === "delivered" && (
+            <button type="button" disabled={isPending} onClick={() => change("awaiting_delivery")} className={secondaryButton}>
+              Mark as not delivered
             </button>
           )}
         </div>

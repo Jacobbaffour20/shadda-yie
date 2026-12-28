@@ -16,6 +16,7 @@ before(async () => {
 const customer = {
   name: "Test Customer",
   email: "test@example.com",
+  phone: "+1 555 010 0000",
   address: "1 Test Street",
   city: "Testville",
   postalCode: "00000",
@@ -145,6 +146,33 @@ test("bad requests are refused", async () => {
   assert.ok(!result.ok);
   assert.deepEqual(Object.keys(result.fields ?? {}).sort(), ["email", "name"]);
   assert.equal(await stockOf(id), 10);
+});
+
+test("a phone number is needed, but a postal code isn't", async () => {
+  const { product, variantIds: [id] } = await productAt(7);
+  const order = (changes: object) => {
+    const good = request([{ variantId: id, quantity: 1 }], product.priceCents);
+    return createOrder(db, { ...good, customer: { ...customer, ...changes } });
+  };
+  for (const phone of [undefined, "", "12345", "call me maybe", "1234567890123456", "+", "()-"]) {
+    const result = await order({ phone });
+    assert.ok(!result.ok, String(phone));
+    assert.deepEqual(Object.keys(result.fields ?? {}), ["phone"]);
+  }
+  for (const phone of ["0555010000", "+1 (555) 010-0000"]) {
+    assert.ok((await order({ phone, postalCode: "" })).ok, phone);
+  }
+});
+
+test("one order can't take all the stock", async () => {
+  const { product } = await productAt(7);
+  const items = product.colors
+    .flatMap((color) => color.variants)
+    .slice(0, 3)
+    .map(({ id }) => ({ variantId: id, quantity: 7 }));
+  const result = await createOrder(db, request(items, product.priceCents * 21));
+  assert.ok(!result.ok);
+  assert.match(result.message, /up to 20 items/);
 });
 
 test("unknown order links find nothing", async () => {

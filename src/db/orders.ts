@@ -5,6 +5,8 @@ import type { Database } from "./index.ts";
 import { orderItems, orders, productColors, products, variants } from "./schema.ts";
 
 const MAX_ID = 2_147_483_647;
+/** Orders are only paid on delivery, so this stops one from taking all the stock. */
+const MAX_ITEMS_PER_ORDER = 20;
 
 const requiredText = (label: string, max: number) =>
   z.string().trim().min(1, `Enter your ${label}.`).max(max, `That ${label} is too long.`);
@@ -12,9 +14,17 @@ const requiredText = (label: string, max: number) =>
 const customerSchema = z.object({
   name: requiredText("name", 100),
   email: z.string().trim().max(254).pipe(z.email("Enter a valid email address.")),
+  phone: z
+    .string()
+    .trim()
+    .max(30, "That phone number is too long.")
+    .refine(
+      (phone) => /^\+?[\d\s().-]+$/.test(phone) && /^\d{7,15}$/.test(phone.replace(/\D/g, "")),
+      "Enter a valid phone number.",
+    ),
   address: requiredText("address", 200),
   city: requiredText("city", 100),
-  postalCode: requiredText("postal code", 20),
+  postalCode: z.string().trim().max(20, "That postal code is too long."),
   country: requiredText("country", 100),
 });
 
@@ -69,6 +79,12 @@ export const createOrder = async (
   }
 
   const { requestId, expectedTotalCents, items, customer } = parsed.data;
+  if (items.reduce((total, { quantity }) => total + quantity, 0) > MAX_ITEMS_PER_ORDER) {
+    return {
+      ok: false,
+      message: `One order can have up to ${MAX_ITEMS_PER_ORDER} items. Remove some from your cart.`,
+    };
+  }
 
   const findExisting = async (source: Pick<Database, "select">) => {
     const [order] = await source

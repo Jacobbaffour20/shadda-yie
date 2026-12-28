@@ -1,17 +1,19 @@
 import "server-only";
 import { createHmac, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDatabase } from "@/db";
 import { adminSessions } from "@/db/schema";
-import { createLoginLimit } from "@/lib/login-limit";
 import { isPasswordHash, verifyPassword } from "@/lib/password";
-import { isOnRailway } from "@/lib/railway";
+import { visitorAddress } from "@/lib/visitor";
+import { createVisitorLimit, type VisitorLimit } from "@/lib/visitor-limit";
 
 const COOKIE = "shadda-yie-admin";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_WRONG_PASSWORDS = 10;
+const WRONG_PASSWORD_WINDOW_MS = 15 * 60 * 1000;
 
 const passwordHash = () => {
   const hash = process.env.ADMIN_PASSWORD_HASH;
@@ -49,22 +51,21 @@ export const requireAdmin = async () => {
 
 // Kept on globalThis, because the dev server reloads this file when code changes.
 const shared = globalThis as typeof globalThis & {
-  shaddaLoginLimit?: ReturnType<typeof createLoginLimit>;
+  shaddaLoginLimit?: VisitorLimit;
 };
-const loginLimit = (shared.shaddaLoginLimit ??= createLoginLimit());
-
-/** Only Railway's own header is trusted. Elsewhere a visitor could send a fake one. */
-const visitorAddress = async () =>
-  (isOnRailway() && (await headers()).get("x-real-ip")) || "unknown";
+const loginLimit = (shared.shaddaLoginLimit ??= createVisitorLimit(
+  MAX_WRONG_PASSWORDS,
+  WRONG_PASSWORD_WINDOW_MS,
+));
 
 /** Returns an error message, or `null` once logged in. */
 export const logIn = async (password: string) => {
   const key = passwordHash();
   if (!key) return "No admin password has been set yet.";
 
-  const address = await visitorAddress();
+  const address = (await visitorAddress()) ?? "unknown";
   // Counted before checking, so many guesses at once can't slip through.
-  if (!loginLimit.tryAttempt(address)) {
+  if (!loginLimit.tryUse(address)) {
     return "Too many wrong passwords. Wait 15 minutes and try again.";
   }
   if (password.length > 1000 || !(await verifyPassword(password, key))) {

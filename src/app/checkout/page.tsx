@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import CheckoutForm from "@/components/CheckoutForm";
 import { getDatabase } from "@/db";
 import { listProducts } from "@/db/catalogue";
-import { isCheckoutEnabled } from "@/lib/checkout";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Checkout | Shadda Yie" };
 
 const CheckoutPage = async () => {
-  if (!isCheckoutEnabled()) notFound();
   const products = await listProducts(await getDatabase());
 
   return (

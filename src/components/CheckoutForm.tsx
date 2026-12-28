@@ -15,12 +15,20 @@ const fields: {
   type?: string;
   autoComplete: string;
   maxLength: number;
+  optional?: boolean;
 }[] = [
   { name: "name", label: "Full name", autoComplete: "name", maxLength: 100 },
   { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
+  { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel", maxLength: 30 },
   { name: "address", label: "Address", autoComplete: "street-address", maxLength: 200 },
   { name: "city", label: "City", autoComplete: "address-level2", maxLength: 100 },
-  { name: "postalCode", label: "Postal code", autoComplete: "postal-code", maxLength: 20 },
+  {
+    name: "postalCode",
+    label: "Postal code (optional)",
+    autoComplete: "postal-code",
+    maxLength: 20,
+    optional: true,
+  },
   { name: "country", label: "Country", autoComplete: "country-name", maxLength: 100 },
 ];
 
@@ -98,8 +106,8 @@ const CheckoutForm = ({ products }: { products: Product[] }) => {
   return (
     <div className="mt-8 grid gap-10 md:grid-cols-[1fr_20rem]">
       <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
-        {fields.map(({ name, label, type = "text", ...input }) => (
-          <div key={name} className={["name", "email", "address"].includes(name) ? "sm:col-span-2" : ""}>
+        {fields.map(({ name, label, type = "text", optional = false, ...input }) => (
+          <div key={name} className={["name", "address"].includes(name) ? "sm:col-span-2" : ""}>
             <label htmlFor={name} className="mb-1.5 block text-sm font-medium">
               {label}
             </label>
@@ -107,7 +115,7 @@ const CheckoutForm = ({ products }: { products: Product[] }) => {
               id={name}
               name={name}
               type={type}
-              required
+              required={!optional}
               aria-invalid={Boolean(errors?.[name])}
               aria-describedby={errors?.[name] ? `${name}-error` : undefined}
               className="h-12 w-full rounded-lg border border-neutral-400 px-3 aria-invalid:border-red-700"
@@ -129,10 +137,10 @@ const CheckoutForm = ({ products }: { products: Product[] }) => {
             disabled={isPending}
             className="mt-3 h-12 w-full cursor-pointer rounded-full bg-brand px-8 font-medium hover:bg-brand-dark disabled:cursor-wait disabled:bg-neutral-200 sm:w-auto"
           >
-            {isPending ? "Placing order…" : "Place test order"}
+            {isPending ? "Placing order…" : "Place order"}
           </button>
           <p className="mt-3 text-sm text-neutral-600">
-            Payment isn&apos;t set up yet, so no money will be taken.
+            Payment is cash on delivery. You pay {formatPrice(totalCents)} when your order arrives.
           </p>
         </div>
       </form>
@@ -154,7 +162,7 @@ const CheckoutForm = ({ products }: { products: Product[] }) => {
           ))}
         </ul>
         <div className="mt-3 flex justify-between font-semibold">
-          <p>Total</p>
+          <p>To pay on delivery</p>
           <p className="tabular-nums">{formatPrice(totalCents)}</p>
         </div>
       </section>
