@@ -115,7 +115,7 @@ const productSchema = z.object({
       z.object({
         id: idSchema,
         name: text("colour name", 50),
-        hex: z.string().regex(/^#[0-9a-f]{6}$/i, "Choose a swatch colour."),
+        hex: z.string().regex(/^#[0-9a-f]{6}$/i, "Enter a hex code for every colour, such as #1f5a45."),
         image: z
           .string()
           .regex(/^\/(products|uploads)\/[\w-]+\.\w+$/, "Add a photo for every colour."),
@@ -128,7 +128,7 @@ const productSchema = z.object({
               previousStock: stockSchema.nullable(),
             }),
           )
-          .min(1, "Add at least one size.")
+          .min(1, "Tick at least one size.")
           .max(30)
           .refine((list) => isUnique(list.map(({ size }) => size)), "Each size can only be used once."),
       }),
@@ -138,6 +138,17 @@ const productSchema = z.object({
     .refine((list) => isUnique(list.map(({ name }) => name)), "Each colour needs a different name."),
 });
 export type ProductInput = z.input<typeof productSchema>;
+
+/** Also deletes its colours and stock. Past orders keep their own copy of what was bought. */
+export const deleteProduct = async (db: Database, id: unknown): Promise<AdminResult> => {
+  const parsed = idSchema.unwrap().safeParse(id);
+  const [deleted] = parsed.success
+    ? await db.delete(products).where(eq(products.id, parsed.data)).returning({ id: products.id })
+    : [];
+  return deleted
+    ? { ok: true, id: deleted.id }
+    : { ok: false, message: "This product no longer exists. Reload the page." };
+};
 
 /** Undoes the whole save and tells the admin why. */
 class SaveProblem extends Error {}

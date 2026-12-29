@@ -12,3 +12,11 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 export const formatDate = (date: Date) => dateFormat.format(date);
+
+/** Turns a typed hex code, such as "1F5A45" or "#fff", into "#1f5a45" form, or `null` if it isn't one. */
+export const parseHex = (value: string) => {
+  const digits = value.trim().replace(/^#/, "").toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(digits)) return `#${digits}`;
+  if (/^[0-9a-f]{3}$/.test(digits)) return `#${digits.replace(/./g, "$&$&")}`;
+  return null;
+};

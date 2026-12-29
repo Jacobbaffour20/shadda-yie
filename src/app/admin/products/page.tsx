@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AdminHeader from "@/components/admin/AdminHeader";
+import DeleteProduct from "@/components/admin/DeleteProduct";
 import { primaryButton } from "@/components/admin/styles";
 import { getDatabase } from "@/db";
 import { listProducts } from "@/db/catalogue";
@@ -20,16 +21,17 @@ const ProductsPage = async () => {
           Add product
         </Link>
       </AdminHeader>
+      {products.length === 0 && <p className="text-neutral-600">There are no products yet.</p>}
       <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
         {products.map((product) => {
           const variants = product.colors.flatMap((color) => color.variants);
           const stock = variants.reduce((total, variant) => total + variant.stock, 0);
           const soldOut = variants.filter((variant) => variant.stock === 0).length;
           return (
-            <li key={product.id}>
+            <li key={product.id} className="flex flex-wrap items-center">
               <Link
                 href={`/admin/products/${product.id}`}
-                className="flex items-center gap-4 px-2 py-3 hover:bg-neutral-50"
+                className="flex min-w-0 flex-1 items-center gap-4 px-2 py-3 hover:bg-neutral-50"
               >
                 <Image
                   src={product.colors[0].image}
@@ -57,6 +59,7 @@ const ProductsPage = async () => {
                 </div>
                 <p className="tabular-nums">{formatPrice(product.priceCents)}</p>
               </Link>
+              <DeleteProduct id={product.id} name={product.name} />
             </li>
           );
         })}

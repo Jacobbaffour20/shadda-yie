@@ -2,6 +2,17 @@
 
 What changed and why, newest first. For how the project works now, see the [README](README.md).
 
+## 2026-12-29
+
+### Easier product editing
+
+- Products can be deleted from the product list, after a confirmation. Past orders keep their own copy of names and prices. Uploaded photo files are not removed.
+- The category is chosen from a list, with "New category…" for others.
+- Sizes S to 3XL are tick boxes. Other sizes, such as shoe sizes, can still be typed. Sizes are always listed from small to large.
+- Colours have a hex code box beside the colour picker.
+- **Problem fixed:** the starter products would have come back at the next start if every product had been deleted. They are now only added to a new database.
+- **Checked:** 39 automated tests, lint, types and production build. The new form controls were not tried in a browser.
+
 ## 2026-12-28
 
 ### Project paused

@@ -4,6 +4,7 @@ import ProductForm from "@/components/admin/ProductForm";
 import { getDatabase } from "@/db";
 import { listProducts } from "@/db/catalogue";
 import { requireAdmin } from "@/lib/admin";
+import { listCategories } from "@/lib/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,7 @@ const EditProductPage = async ({ params }: { params: Promise<{ id: string }> }) 
   return (
     <>
       <AdminHeader title={product.name} section="products" />
-      <ProductForm
-        product={product}
-        categories={[...new Set(products.map(({ category }) => category))]}
-      />
+      <ProductForm product={product} categories={listCategories(products)} />
     </>
   );
 };

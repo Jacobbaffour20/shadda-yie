@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { Database } from "./index.ts";
 import { productColors, products as productsTable, variants } from "./schema.ts";
 
@@ -95,10 +96,14 @@ const products: SeedProduct[] = [
   },
 ];
 
-/** Fills an empty database with the starter products. */
+/** Fills a new database with the starter products. */
 export const seed = (db: Database) =>
   db.transaction(async (tx) => {
-    if ((await tx.$count(productsTable)) > 0) return;
+    // Not just whether it is empty, or deleting every product would bring these back.
+    const { rows } = await tx.execute<{ last: number | null }>(
+      sql`select pg_sequence_last_value(pg_get_serial_sequence('products', 'id')::regclass) as last`,
+    );
+    if (rows[0].last !== null) return;
 
     for (const { colors, ...product } of products) {
       const [{ productId }] = await tx

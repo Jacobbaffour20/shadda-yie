@@ -2,10 +2,18 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { before, test } from "node:test";
 import { hashPassword, verifyPassword } from "../lib/password.ts";
-import { changeOrderStatus, getFullOrder, listOrders, saveProduct, type ProductInput } from "./admin.ts";
+import {
+  changeOrderStatus,
+  deleteProduct,
+  getFullOrder,
+  listOrders,
+  saveProduct,
+  type ProductInput,
+} from "./admin.ts";
 import { listProducts } from "./catalogue.ts";
 import { openDatabase, type Database } from "./index.ts";
 import { createOrder, getOrder } from "./orders.ts";
+import { seed } from "./seed.ts";
 
 // Everything runs on a database in memory, so real data is never touched.
 let db: Database;
@@ -181,4 +189,41 @@ test("bad product details are refused", async () => {
     assert.equal((await saveProduct(db, attempt)).ok, false, JSON.stringify(attempt));
   }
   assert.deepEqual(await find(8), before);
+});
+
+test("deleting a product keeps its orders, which can still be cancelled", async () => {
+  const placed = await order(2, 1);
+  assert.ok(placed.ok);
+  const { name } = await find(2);
+  assert.ok((await deleteProduct(db, 2)).ok);
+  assert.equal(await find(2), undefined);
+  assert.equal((await getOrder(db, placed.orderId))?.items[0].productName, name);
+  const [{ id }] = (await listOrders(db, 1)).orders;
+  assert.ok((await changeOrderStatus(db, { id, from: "awaiting_delivery", to: "cancelled" })).ok);
+  for (const bad of [2, 9999, 0, "1", null]) {
+    assert.equal((await deleteProduct(db, bad)).ok, false);
+  }
+});
+
+test("deleting every product doesn't bring the starter products back", async () => {
+  const empty = await openDatabase();
+  const starters = await listProducts(empty);
+  assert.ok(starters.length > 0);
+  for (const { id } of starters) assert.ok((await deleteProduct(empty, id)).ok);
+  await seed(empty);
+  assert.deepEqual(await listProducts(empty, { includeHidden: true }), []);
+});
+
+test("sizes are listed from small to large, whenever they were added", async () => {
+  const input = await toInput(3);
+  const small = input.colors[0].variants.shift()!;
+  assert.ok((await saveProduct(db, input)).ok);
+  for (const size of ["3XL", "2XL", small.size]) {
+    input.colors[0].variants.push({ size, stock: 1, previousStock: null });
+  }
+  assert.ok((await saveProduct(db, input)).ok);
+  assert.deepEqual(
+    (await find(3)).colors[0].variants.map(({ size }) => size),
+    ["S", "M", "L", "XL", "2XL", "3XL"],
+  );
 });

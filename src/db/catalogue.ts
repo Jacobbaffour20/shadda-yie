@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import type { Product } from "../lib/catalogue.ts";
+import { sizeRank, type Product } from "../lib/catalogue.ts";
 import type { Database } from "./index.ts";
 import { productColors, products, variants } from "./schema.ts";
 
@@ -30,6 +30,10 @@ export const listProducts = async (
     }
     const { id, size, stock } = variant;
     currentColor!.variants.push({ id, size, stock });
+  }
+  // A size added later would otherwise come last, such as S after XL.
+  for (const color of list.flatMap(({ colors }) => colors)) {
+    color.variants.sort((a, b) => sizeRank(a.size) - sizeRank(b.size));
   }
   return list;
 };

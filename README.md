@@ -63,7 +63,7 @@ Install packages with pnpm, not npm: the versions are locked in `pnpm-lock.yaml`
 | `src/db/seed.ts` | Starter products for an empty database |
 | `src/db/catalogue.ts` | Reads products and stock |
 | `src/db/orders.ts` | Checks and saves orders |
-| `src/db/admin.ts` | Order status changes and product saving |
+| `src/db/admin.ts` | Order status changes, and saving and deleting products |
 | `src/db/index.ts`, `src/db/location.ts` | Open the database, and decide where it is kept |
 | `src/instrumentation.ts` | Opens the database when the server starts |
 | `drizzle/` | Migrations, applied automatically at startup |
@@ -99,7 +99,7 @@ npm run admin:password
 Then log in at http://localhost:3000/admin.
 
 - **Orders:** see every order with the customer's phone number and address, and the cash to collect. Mark an order as delivered and paid once you have the money, or cancel it, for example if the customer refuses it. Cancelling puts its items back in stock and can't be undone.
-- **Products:** add and edit products, colours, sizes, stock and photos. Untick "Show in the shop" to hide a product. There is no delete, so nothing is lost by mistake.
+- **Products:** add and edit products, colours, sizes, stock and photos. Choose the category from the list, or "New category…" to add one. Tick the sizes from S to 3XL, and type any others, such as shoe sizes. Untick "Show in the shop" to hide a product, or delete it from the product list. Deleting can't be undone, but past orders are kept.
 - **Photos:** JPG, PNG or WebP, up to 10 MB. They are resized to 800 × 1200 with a light background to match the others, and saved in `.shadda-yie/uploads`.
 
 **Security**
@@ -108,7 +108,7 @@ Then log in at http://localhost:3000/admin.
 - A login lasts 7 days. After 10 wrong passwords, that visitor has to wait 15 minutes. On your own computer, everyone counts as one visitor.
 - Every admin page and action must call `requireAdmin()` first. The shared layout doesn't protect them.
 
-`src/db/seed.ts` only fills an empty database. Editing it doesn't change products that already exist.
+`src/db/seed.ts` only fills a new database, so deleted products don't come back. Editing it doesn't change products that already exist.
 
 ## Hosting on Railway
 

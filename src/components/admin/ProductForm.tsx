@@ -7,12 +7,14 @@ import { useRef, useState, useTransition, type FormEvent } from "react";
 import { saveProductAction } from "@/app/admin/actions";
 import { inputStyle, primaryButton, secondaryButton } from "@/components/admin/styles";
 import type { AdminResult } from "@/db/admin";
-import type { Product } from "@/lib/catalogue";
+import { STANDARD_SIZES, type Product } from "@/lib/catalogue";
+import { parseHex } from "@/lib/format";
 
 type ColorDraft = {
   key: number;
   id: number | null;
   name: string;
+  /** As typed, so it may not be a valid code yet. */
   hex: string;
   image: string;
   /** What is typed in the stock boxes, by size. */
@@ -24,6 +26,9 @@ type ColorDraft = {
 type Props = { product?: Product; categories: string[] };
 
 const labelStyle = "mb-1.5 block text-sm font-medium";
+
+/** The list's last option. Real categories are never empty. */
+const NEW_CATEGORY = "";
 
 const parsePrice = (value: string) => {
   const match = value.trim().match(/^(\d{1,7})(?:\.(\d{1,2}))?$/);
@@ -37,9 +42,13 @@ const ProductForm = ({ product, categories }: Props) => {
   const [uploading, setUploading] = useState<number | null>(null);
   const nextKey = useRef(product?.colors.length ?? 1);
 
+  const [category, setCategory] = useState(product?.category ?? categories[0]);
+
   const [sizes, setSizes] = useState(() => [
     ...new Set(product?.colors.flatMap((color) => color.variants.map(({ size }) => size)) ?? []),
   ]);
+  // Unticked sizes stay in the list, so they can be ticked again.
+  const [sizeOptions, setSizeOptions] = useState(() => [...new Set([...STANDARD_SIZES, ...sizes])]);
   const [newSize, setNewSize] = useState("");
   const [colors, setColors] = useState<ColorDraft[]>(
     () =>
@@ -59,13 +68,13 @@ const ProductForm = ({ product, categories }: Props) => {
     );
 
   const addSize = () => {
-    const size = newSize.trim();
-    if (!size) return;
-    if (sizes.some((option) => option.toLowerCase() === size.toLowerCase())) {
-      setError(`Size ${size} is already there.`);
-      return;
-    }
-    setSizes([...sizes, size]);
+    const typed = newSize.trim();
+    if (!typed) return;
+    const listed = sizeOptions.find((option) => option.toLowerCase() === typed.toLowerCase());
+    const size = listed ?? typed;
+    const options = listed ? sizeOptions : [...sizeOptions, size];
+    setSizeOptions(options);
+    setSizes(options.filter((option) => option === size || sizes.includes(option)));
     setNewSize("");
     setError(null);
   };
@@ -96,16 +105,21 @@ const ProductForm = ({ product, categories }: Props) => {
       setError("Enter a price, such as 29.00.");
       return;
     }
+    const newCategory = String(form.get("new-category") ?? "").trim();
     const input = {
       id: product?.id ?? null,
       name: String(form.get("name")),
-      category: String(form.get("category")),
+      // Typing one that is already listed uses the listed spelling.
+      category:
+        category ||
+        (categories.find((option) => option.toLowerCase() === newCategory.toLowerCase()) ??
+          newCategory),
       priceCents,
       isHidden: form.get("visible") === null,
       colors: colors.map(({ id, name, hex, image, stock, previousStock }) => ({
         id,
         name,
-        hex,
+        hex: parseHex(hex) ?? hex,
         image,
         variants: sizes.map((size) => ({
           size,
@@ -140,20 +154,27 @@ const ProductForm = ({ product, categories }: Props) => {
           <label htmlFor="category" className={labelStyle}>
             Category
           </label>
-          <input
+          <select
             id="category"
-            name="category"
-            required
-            maxLength={50}
-            list="categories"
-            defaultValue={product?.category}
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
             className={inputStyle}
-          />
-          <datalist id="categories">
-            {categories.map((category) => (
-              <option key={category} value={category} />
+          >
+            {categories.map((option) => (
+              <option key={option}>{option}</option>
             ))}
-          </datalist>
+            <option value={NEW_CATEGORY}>New category…</option>
+          </select>
+          {category === NEW_CATEGORY && (
+            <input
+              name="new-category"
+              aria-label="New category name"
+              placeholder="New category name"
+              required
+              maxLength={50}
+              className={`mt-3 ${inputStyle}`}
+            />
+          )}
         </div>
         <div>
           <label htmlFor="price" className={labelStyle}>
@@ -182,28 +203,36 @@ const ProductForm = ({ product, categories }: Props) => {
 
       <h2 className="mt-10 text-xl font-semibold">Sizes</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
-        {sizes.map((size) => (
-          <li key={size} className="flex items-center rounded-lg border border-neutral-300 pl-3 text-sm">
-            {size}
-            <button
-              type="button"
-              aria-label={`Remove size ${size}`}
-              onClick={() => setSizes(sizes.filter((option) => option !== size))}
-              className="size-11 cursor-pointer text-lg hover:text-red-700"
-            >
-              ×
-            </button>
+        {sizeOptions.map((size) => (
+          <li key={size}>
+            <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-neutral-300 px-3 text-sm hover:border-ink has-checked:border-ink has-checked:bg-neutral-100">
+              <input
+                type="checkbox"
+                aria-label={`Size ${size}`}
+                checked={sizes.includes(size)}
+                onChange={({ target }) =>
+                  setSizes(
+                    sizeOptions.filter((option) =>
+                      option === size ? target.checked : sizes.includes(option),
+                    ),
+                  )
+                }
+                className="size-5 accent-ink"
+              />
+              {size}
+            </label>
           </li>
         ))}
       </ul>
       <div className="mt-3 flex items-end gap-3">
         <div className="w-40">
           <label htmlFor="new-size" className={labelStyle}>
-            New size
+            Other size
           </label>
           <input
             id="new-size"
             value={newSize}
+            placeholder="US 9"
             maxLength={20}
             onChange={(event) => setNewSize(event.target.value)}
             onKeyDown={(event) => {
@@ -273,21 +302,34 @@ const ProductForm = ({ product, categories }: Props) => {
                   </div>
                   <div>
                     <label htmlFor={`hex-${color.key}`} className={labelStyle}>
-                      Swatch
+                      Hex code
                     </label>
-                    <input
-                      id={`hex-${color.key}`}
-                      type="color"
-                      value={color.hex}
-                      onChange={(event) => updateColor(color.key, { hex: event.target.value })}
-                      className="h-11 w-14 cursor-pointer rounded-lg border border-neutral-400 bg-white p-1"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        id={`hex-${color.key}`}
+                        required
+                        maxLength={20}
+                        placeholder="#1f5a45"
+                        spellCheck={false}
+                        autoComplete="off"
+                        value={color.hex}
+                        onChange={(event) => updateColor(color.key, { hex: event.target.value })}
+                        className={`${inputStyle} max-w-28`}
+                      />
+                      <input
+                        type="color"
+                        aria-label={`Pick the hex code of ${label}`}
+                        value={parseHex(color.hex) ?? "#ffffff"}
+                        onChange={(event) => updateColor(color.key, { hex: event.target.value })}
+                        className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-neutral-400 bg-white p-1"
+                      />
+                    </div>
                   </div>
                 </div>
                 <fieldset className="mt-5">
                   <legend className={labelStyle}>Stock</legend>
                   {sizes.length === 0 && (
-                    <p className="text-sm text-neutral-600">Add a size above to set its stock.</p>
+                    <p className="text-sm text-neutral-600">Tick a size above to set its stock.</p>
                   )}
                   <div className="flex flex-wrap gap-3">
                     {sizes.map((size) => (
